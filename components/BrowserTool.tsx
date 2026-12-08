@@ -9,7 +9,6 @@ import { Download, Loader2, Upload, ShieldCheck } from "lucide-react";
 export default function BrowserTool({ slug }: { slug: string }) {
   const tool = TOOLS[slug];
   const ffmpegRef = useRef<FFmpeg | null>(null);
-
   const [file, setFile] = useState<File | null>(null);
   const [option, setOption] = useState<string>(tool.defaultOption || "");
   const [status, setStatus] = useState<string>("");
@@ -20,12 +19,14 @@ export default function BrowserTool({ slug }: { slug: string }) {
 
   const loadFFmpeg = async () => {
     if (ffmpegRef.current) return ffmpegRef.current;
-    setStatus("Loading browser FFmpeg engine (first time only)...");
+    setStatus("Loading browser FFmpeg engine (first time only, ~30 MB)...");
     const ffmpeg = new FFmpeg();
     ffmpeg.on("progress", ({ progress: p }) => {
-      setProgress(Math.min(100, Math.max(0, Math.round(p * 100))));
+      if (typeof p === "number" && !Number.isNaN(p)) {
+        setProgress(Math.min(100, Math.max(0, Math.round(p * 100))));
+      }
     });
-    const baseURL = "https://unpkg.com";
+    const baseURL = "https://jsdelivr.net";
     await ffmpeg.load({
       coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
       wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
@@ -43,28 +44,36 @@ export default function BrowserTool({ slug }: { slug: string }) {
 
     try {
       const ffmpeg = await loadFFmpeg();
-      const inputExt = file.name.split(".").pop() || "mp4";
-      const inputName = `input.${inputExt}`;
-      const outputName = `output.${tool.outputExt}`;
+      const inputExt = (file.name.split(".").pop() || "mp4").toLowerCase();
+      const inputName = `input_${Date.now()}.${inputExt}`;
+      const outputName = `output_${Date.now()}.${tool.outputExt}`;
 
       setStatus("Reading file into browser memory...");
       await ffmpeg.writeFile(inputName, await fetchFile(file));
 
       setStatus("Processing media locally...");
       const args = tool.ffmpegArgs(inputName, outputName, option);
-      await ffmpeg.exec(args);
+      const exitCode = await ffmpeg.exec(args);
 
-            const data = await ffmpeg.readFile(outputName);
+      if (exitCode !== 0) {
+        throw new Error(`FFmpeg exited with code ${exitCode}`);
+      }
+
+      const data = await ffmpeg.readFile(outputName);
       const bytes = data instanceof Uint8Array ? new Uint8Array(data) : data;
       const blob = new Blob([bytes], {
         type: tool.outputExt === "mp3" ? "audio/mpeg" : "video/mp4",
       });
 
+      await ffmpeg.deleteFile(inputName).catch(() => {});
+      await ffmpeg.deleteFile(outputName).catch(() => {});
+
       setOutputUrl(URL.createObjectURL(blob));
       setStatus("Done! Ready to download.");
-    } catch (err) {
-      console.error(err);
-      setError("Processing failed. Try a smaller file or a standard MP4/MOV input.");
+    } catch (err: unknown) {
+      console.error("Muxoit FFmpeg error:", err);
+      const msg = err instanceof Error ? err.message : "Unknown browser error";
+      setError(`Processing failed (${msg}). Try a standard MP4 file under 100 MB.`);
     } finally {
       setBusy(false);
     }
