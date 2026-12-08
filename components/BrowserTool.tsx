@@ -17,23 +17,23 @@ export default function BrowserTool({ slug }: { slug: string }) {
   const [outputUrl, setOutputUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const loadFFmpeg = async () => {
+    const loadFFmpeg = async () => {
     if (ffmpegRef.current) return ffmpegRef.current;
-    setStatus("Loading browser FFmpeg engine (first time only, ~30 MB)...");
+    setStatus("Loading browser FFmpeg engine (first time only)...");
     const ffmpeg = new FFmpeg();
     ffmpeg.on("progress", ({ progress: p }) => {
       if (typeof p === "number" && !Number.isNaN(p)) {
         setProgress(Math.min(100, Math.max(0, Math.round(p * 100))));
       }
     });
-    const baseURL = "https://jsdelivr.net";
     await ffmpeg.load({
-      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
-      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
+      coreURL: "/ffmpeg/ffmpeg-core.js",
+      wasmURL: "/ffmpeg/ffmpeg-core.wasm",
     });
     ffmpegRef.current = ffmpeg;
     return ffmpeg;
   };
+
 
   const handleProcess = async () => {
     if (!file) return;
