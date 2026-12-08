@@ -17,7 +17,7 @@ export default function BrowserTool({ slug }: { slug: string }) {
   const [outputUrl, setOutputUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-    const loadFFmpeg = async () => {
+      const loadFFmpeg = async () => {
     if (ffmpegRef.current) return ffmpegRef.current;
     setStatus("Loading browser FFmpeg engine (first time only)...");
     const ffmpeg = new FFmpeg();
@@ -26,13 +26,15 @@ export default function BrowserTool({ slug }: { slug: string }) {
         setProgress(Math.min(100, Math.max(0, Math.round(p * 100))));
       }
     });
+    const baseURL = `${window.location.origin}/ffmpeg`;
     await ffmpeg.load({
-      coreURL: "/ffmpeg/ffmpeg-core.js",
-      wasmURL: "/ffmpeg/ffmpeg-core.wasm",
+      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
+      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
     });
     ffmpegRef.current = ffmpeg;
     return ffmpeg;
   };
+
 
 
   const handleProcess = async () => {
