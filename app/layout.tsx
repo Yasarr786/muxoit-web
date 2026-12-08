@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   },
   description:
     "Compress videos, convert formats to MP4, extract MP3 audio, and trim clips directly in your browser. 100% private with zero server uploads.",
+  verification: {
+    google: "bG9JVFDXGEGO0FmBwtFtBV6A-YUKossLOkaJ4PGEPF0",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
