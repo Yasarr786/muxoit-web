@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { TOOL_LIST } from "@/lib/tools";
-import { Video, FileAudio, Scissors, FileDown, FileText, Image, FileType } from "lucide-react";
+import { Video, FileAudio, Scissors, FileDown, FileText, Image } from "lucide-react";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   "compress-video": Video,
   "convert-video": FileDown,
   "extract-audio": FileAudio,
   "trim-video": Scissors,
-  "pdf-to-word": FileText,
-  "word-to-pdf": FileType,
   "image-to-pdf": Image,
   "pdf-compress": FileDown,
 };
@@ -65,7 +63,7 @@ export default function HomePage() {
           Document & PDF Tools
         </h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {TOOL_LIST.filter(t => ["pdf-to-word", "word-to-pdf", "image-to-pdf", "pdf-compress"].includes(t.slug)).map((tool) => {
+          {TOOL_LIST.filter(t => ["image-to-pdf", "pdf-compress"].includes(t.slug)).map((tool) => {
             const Icon = iconMap[tool.slug];
             return (
               <Link

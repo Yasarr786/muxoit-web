@@ -1,6 +1,5 @@
 "use client";
 
-import { getOptimalPreset } from "@/lib/ffmpeg-config";
 import { useRef, useState, useEffect } from "react";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
@@ -49,18 +48,22 @@ export default function BrowserTool({ slug }: { slug: string }) {
 
   const loadFFmpeg = async () => {
     if (ffmpegRef.current) return ffmpegRef.current;
-    setStatus("Loading browser FFmpeg engine (first time only)...");
+    setStatus("Loading FFmpeg engine (first time only)...");
     const ffmpeg = new FFmpeg();
+    
     ffmpeg.on("progress", ({ progress: p }) => {
       if (typeof p === "number" && !Number.isNaN(p)) {
-        setProgress(Math.min(100, Math.max(0, Math.round(p * 100))));
+        const percentage = Math.min(100, Math.max(0, Math.round(p * 100)));
+        setProgress(percentage);
       }
     });
+    
     const baseURL = `${window.location.origin}/ffmpeg`;
     await ffmpeg.load({
       coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
       wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
     });
+    
     ffmpegRef.current = ffmpeg;
     return ffmpeg;
   };
@@ -83,13 +86,13 @@ export default function BrowserTool({ slug }: { slug: string }) {
       setShowUrlInput(false);
       setStatus("File loaded from URL successfully!");
     } catch {
-  setError("Could not fetch file from URL. Make sure it's a direct media file link.");
-} finally {
+      setError("Could not fetch file from URL. Make sure it's a direct media file link.");
+    } finally {
       setBusy(false);
     }
   };
 
-  const isPdfDocTool = ["pdf-to-word", "word-to-pdf", "image-to-pdf", "pdf-compress"].includes(slug);
+  const isPdfDocTool = ["image-to-pdf", "pdf-compress"].includes(slug);
 
   const handleProcess = async () => {
     if (!file) return;
@@ -99,31 +102,86 @@ export default function BrowserTool({ slug }: { slug: string }) {
     setProgress(0);
 
     try {
-      // Handle PDF/DOC conversions (placeholder - requires PDF libraries)
+      // Handle PDF/DOC conversions
       if (isPdfDocTool) {
         setStatus("Processing document...");
-        setError("Document conversion requires additional libraries. This feature will be implemented with pdf-lib and docx libraries. For now, please use dedicated PDF/Word conversion services.");
-        setBusy(false);
-        return;
+        
+        if (slug === "pdf-compress") {
+          const { PDFDocument } = await import('pdf-lib');
+          const pdfBytes = await file.arrayBuffer();
+          const pdfDoc = await PDFDocument.load(pdfBytes);
+          
+          setProgress(50);
+          
+          const compressedPdfBytes = await pdfDoc.save({
+            useObjectStreams: true,
+            addDefaultPage: false,
+          });
+          
+          setProgress(100);
+          
+          const blob = new Blob([compressedPdfBytes], { type: 'application/pdf' });
+          setOutputUrl(URL.createObjectURL(blob));
+          setStatus("PDF compressed successfully!");
+          setBusy(false);
+          return;
+          
+        } else if (slug === "image-to-pdf") {
+          const { jsPDF } = await import('jspdf');
+          
+          const img = new Image();
+          const reader = new FileReader();
+          
+          reader.onload = (e) => {
+            img.onload = () => {
+              setProgress(50);
+              
+              const pdf = new jsPDF({
+                orientation: img.width > img.height ? 'landscape' : 'portrait',
+                unit: 'px',
+                format: [img.width, img.height]
+              });
+              
+              pdf.addImage(img.src, 'JPEG', 0, 0, img.width, img.height);
+              
+              setProgress(100);
+              
+              const pdfBlob = pdf.output('blob');
+              setOutputUrl(URL.createObjectURL(pdfBlob));
+              setStatus("Image converted to PDF successfully!");
+              setBusy(false);
+            };
+            
+            img.onerror = () => {
+              setError("Failed to load image. Please try another file.");
+              setBusy(false);
+            };
+            
+            img.src = e.target?.result as string;
+          };
+          
+          reader.onerror = () => {
+            setError("Failed to read file. Please try again.");
+            setBusy(false);
+          };
+          
+          reader.readAsDataURL(file);
+          return;
+        }
       }
 
+      // Handle video/audio conversions with FFmpeg
       const ffmpeg = await loadFFmpeg();
       const inputExt = (file.name.split(".").pop() || "mp4").toLowerCase();
       const inputName = `input_${Date.now()}.${inputExt}`;
       const outputName = `output_${Date.now()}.${outputFormat}`;
 
       setStatus("Reading file into browser memory...");
-      // Optimize file reading with chunks for large files
       const fileData = await fetchFile(file);
       await ffmpeg.writeFile(inputName, fileData);
 
-      // Set FFmpeg threading for faster processing
-      await ffmpeg.exec(["-threads", "0"]); // Use all CPU cores
-
       setStatus("Processing media locally...");
-      // Use optimal preset based on file size
-      const optimalPreset = getOptimalPreset(file.size);
-      const args = tool.ffmpegArgs(inputName, outputName, option || optimalPreset, outputFormat);
+      const args = tool.ffmpegArgs(inputName, outputName, option, outputFormat);
       const exitCode = await ffmpeg.exec(args);
 
       if (exitCode !== 0) {
@@ -149,7 +207,7 @@ export default function BrowserTool({ slug }: { slug: string }) {
 
       setOutputUrl(URL.createObjectURL(blob));
       setStatus("Done! Preview and download ready.");
-    } catch (err: unknown) {
+    } catch (err) {
       console.error("Muxoit processing error:", err);
       const msg = err instanceof Error ? err.message : "Unknown browser error";
       setError(`Processing failed (${msg}). Try a standard file under 100 MB.`);
@@ -349,6 +407,8 @@ export default function BrowserTool({ slug }: { slug: string }) {
             <div className="overflow-hidden rounded-xl border border-emerald-500/50">
               {outputFormat === "mp3" || outputFormat === "wav" || outputFormat === "m4a" ? (
                 <audio controls src={outputUrl} className="w-full" />
+              ) : outputFormat === "pdf" ? (
+                <iframe src={outputUrl} className="w-full h-96 rounded-xl" title="PDF Preview" />
               ) : (
                 <video controls src={outputUrl} className="w-full" />
               )}

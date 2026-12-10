@@ -13,6 +13,7 @@
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
     "@vercel/analytics": "^2.0.1",
+    "jspdf": "^4.2.1",
     "lucide-react": "^1.89.0",
     "next": "14.2.35",
     "pdf-lib": "^1.17.1",

@@ -3,17 +3,16 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: "/ffmpeg/:path*.wasm",
+        source: '/(.*)',
         headers: [
-          { key: "Content-Type", value: "application/wasm" },
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
-        ],
-      },
-      {
-        source: "/ffmpeg/:path*.js",
-        headers: [
-          { key: "Content-Type", value: "application/javascript" },
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+          {
+            key: 'Cross-Origin-Embedder-Policy',
+            value: 'require-corp',
+          },
+          {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin',
+          },
         ],
       },
     ];

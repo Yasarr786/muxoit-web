@@ -45,7 +45,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/tools/convert-video" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Convert</Link>
                 <Link href="/tools/extract-audio" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Audio</Link>
                 <Link href="/tools/trim-video" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Trim</Link>
-                <Link href="/tools/pdf-to-word" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">PDF</Link>
+                
+                {/* PDF Dropdown */}
+                <div className="relative group">
+                  <button className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1">
+                    PDF
+                    <svg className="w-4 h-4 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  <div className="absolute top-full left-0 mt-2 w-48 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-2">
+                    <Link href="/tools/image-to-pdf" className="block px-4 py-2 text-sm hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors">
+                      Image to PDF
+                    </Link>
+                    <Link href="/tools/pdf-compress" className="block px-4 py-2 text-sm hover:bg-blue-50 dark:hover:bg-slate-700 transition-colors">
+                      Compress PDF
+                    </Link>
+                  </div>
+                </div>
+                
                 <Link href="/about" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">About</Link>
               </nav>
               <ThemeToggle />

@@ -40,7 +40,10 @@ export const TOOLS: Record<string, ToolConfig> = {
         "-i", input,
         "-vcodec", codec,
         "-crf", crf,
-        "-preset", "veryfast",
+        "-preset", "ultrafast",
+        "-tune", "zerolatency",
+        "-threads", "0",
+        "-movflags", "+faststart",
         "-acodec", format === "webm" ? "libvorbis" : "aac",
         "-b:a", "128k",
         output,
@@ -85,8 +88,11 @@ export const TOOLS: Record<string, ToolConfig> = {
       return [
         "-i", input,
         "-c:v", codec,
-        "-preset", "veryfast",
+        "-preset", "ultrafast",
+        "-tune", "zerolatency",
+        "-threads", "0",
         "-crf", "23",
+        "-movflags", "+faststart",
         "-c:a", audioCodec,
         output,
       ];
@@ -128,11 +134,19 @@ export const TOOLS: Record<string, ToolConfig> = {
     defaultOption: "192k",
     ffmpegArgs: (input, output, bitrate = "192k", format = "mp3") => {
       if (format === "wav") {
-        return ["-i", input, "-vn", "-acodec", "pcm_s16le", output];
+        return ["-i", input, "-vn", "-acodec", "pcm_s16le", "-threads", "0", output];
       } else if (format === "m4a") {
-        return ["-i", input, "-vn", "-acodec", "aac", "-b:a", bitrate, output];
+        return ["-i", input, "-vn", "-acodec", "aac", "-b:a", bitrate, "-threads", "0", output];
       }
-      return ["-i", input, "-vn", "-acodec", "libmp3lame", "-b:a", bitrate, output];
+      return [
+        "-i", input,
+        "-vn",
+        "-acodec", "libmp3lame",
+        "-b:a", bitrate,
+        "-threads", "0",
+        "-q:a", "2",
+        output
+      ];
     },
     howToSteps: [
       "Choose any video file (MP4, MOV, MKV, WebM) or load from URL.",
@@ -171,7 +185,7 @@ export const TOOLS: Record<string, ToolConfig> = {
     defaultOption: "00:00:00|30",
     ffmpegArgs: (input, output, range = "00:00:00|30") => {
       const [start, duration] = range.split("|");
-      return ["-ss", start, "-i", input, "-t", duration, "-c", "copy", output];
+      return ["-ss", start, "-i", input, "-t", duration, "-c", "copy", "-threads", "0", output];
     },
     howToSteps: [
       "Pick the video file you want to clip or load from URL.",
@@ -187,50 +201,6 @@ export const TOOLS: Record<string, ToolConfig> = {
     faqs: [
       { q: "Does trimming reduce video quality?", a: "No. Stream copy cuts the video without re-encoding, preserving 100% of the original quality." },
       { q: "Can I trim videos from URL?", a: "Yes! Load the video from URL first, then trim it." },
-    ],
-  },
-    "pdf-to-word": {
-    slug: "pdf-to-word",
-    name: "PDF to Word Converter",
-    shortTitle: "PDF to DOCX",
-    description: "Convert PDF documents to editable Word (DOCX) files directly in your browser.",
-    accept: "application/pdf,.pdf",
-    outputExt: "docx",
-    ffmpegArgs: () => [], // Not using FFmpeg for this
-    howToSteps: [
-      "Upload your PDF file or load from URL.",
-      "Click Process File to convert to Word format.",
-      "Download your editable DOCX file.",
-    ],
-    guideParagraphs: [
-      "Converting PDF to Word allows you to edit text, images, and formatting that would otherwise be locked in a PDF. Perfect for modifying contracts, reports, or any document you need to update.",
-      "All conversion happens locally in your browser - your sensitive documents never leave your device.",
-    ],
-    faqs: [
-      { q: "Will the formatting be preserved?", a: "Yes, the converter maintains text, basic formatting, and structure. Complex layouts may need minor adjustments." },
-      { q: "Are scanned PDFs supported?", a: "Text-based PDFs work best. Scanned PDFs (images) require OCR which is not yet supported." },
-    ],
-  },
-  "word-to-pdf": {
-    slug: "word-to-pdf",
-    name: "Word to PDF Converter",
-    shortTitle: "DOCX to PDF",
-    description: "Convert Word documents (DOCX, DOC) to PDF format in your browser.",
-    accept: ".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    outputExt: "pdf",
-    ffmpegArgs: () => [],
-    howToSteps: [
-      "Upload your Word document or load from URL.",
-      "Click Process File to convert to PDF.",
-      "Download your PDF file.",
-    ],
-    guideParagraphs: [
-      "Converting Word to PDF ensures your document looks the same on any device and prevents unauthorized editing. Ideal for sharing final versions of reports, resumes, or contracts.",
-      "Process documents locally without uploading to external servers, keeping your confidential files private.",
-    ],
-    faqs: [
-      { q: "Does it work with old .doc files?", a: "Yes, both .doc and .docx formats are supported." },
-      { q: "Will fonts and images be preserved?", a: "Yes, the PDF will maintain your document's fonts, images, and layout." },
     ],
   },
   "image-to-pdf": {
