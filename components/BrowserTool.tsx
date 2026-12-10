@@ -120,7 +120,7 @@ export default function BrowserTool({ slug }: { slug: string }) {
           
           setProgress(100);
           
-          const blob = new Blob([compressedPdfBytes], { type: 'application/pdf' });
+          const blob = new Blob([new Uint8Array(compressedPdfBytes)], { type: 'application/pdf' });
           setOutputUrl(URL.createObjectURL(blob));
           setStatus("PDF compressed successfully!");
           setBusy(false);
