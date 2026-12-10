@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import { FFmpeg } from "@ffmpeg/ffmpeg";
-import { fetchFile, toBlobURL } from "@ffmpeg/util";
+import { fetchFile } from "@ffmpeg/util";
 import { TOOLS } from "@/lib/tools";
 import { Download, Loader2, Upload, ShieldCheck, Link as LinkIcon, Moon, Sun } from "lucide-react";
 
@@ -59,21 +59,21 @@ export default function BrowserTool({ slug }: { slug: string }) {
       }
     });
     
-    // Load directly from CDN without toBlobURL
+    // Load from local files
+    const baseURL = `${window.location.origin}/ffmpeg`;
     await ffmpeg.load({
-      coreURL: "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js",
-      wasmURL: "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm",
+      coreURL: `${baseURL}/ffmpeg-core.js`,
+      wasmURL: `${baseURL}/ffmpeg-core.wasm`,
     });
     
     ffmpegRef.current = ffmpeg;
     return ffmpeg;
   } catch (err) {
     console.error("FFmpeg error:", err);
-    setError("Failed to load FFmpeg engine. Please try again.");
+    setError(`Failed to load FFmpeg: ${err instanceof Error ? err.message : 'Unknown error'}`);
     throw err;
   }
 };
-
   const handleUrlFetch = async () => {
     if (!urlInput.trim()) return;
     setBusy(true);
