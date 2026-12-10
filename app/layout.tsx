@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Analytics } from "@vercel/analytics/react";
+import ThemeToggle from "@/components/ThemeToggle";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,33 +18,51 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-            <Link href="/" className="text-xl font-bold tracking-tight text-blue-600">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                const theme = localStorage.getItem('muxoit-theme');
+                if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                  document.documentElement.classList.add('dark');
+                }
+              } catch (e) {}
+            `,
+          }}
+        />
+      </head>
+      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-900 dark:text-slate-100 transition-colors">
+        <header className="border-b border-slate-200 bg-white/80 backdrop-blur-sm dark:border-slate-700 dark:bg-slate-800/80 sticky top-0 z-50">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+            <Link href="/" className="text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-blue-400 bg-clip-text text-transparent">
               Muxoit
             </Link>
-            <nav className="flex flex-wrap gap-4 text-sm font-medium text-slate-600">
-              <Link href="/tools/compress-video" className="hover:text-blue-600">Compress</Link>
-              <Link href="/tools/convert-video" className="hover:text-blue-600">Convert</Link>
-              <Link href="/tools/extract-audio" className="hover:text-blue-600">MP3 Extract</Link>
-              <Link href="/tools/trim-video" className="hover:text-blue-600">Trim</Link>
-              <Link href="/about" className="hover:text-blue-600">About</Link>
-            </nav>
+            <div className="flex items-center gap-6">
+              <nav className="hidden md:flex gap-6 text-sm font-medium text-slate-600 dark:text-slate-300">
+                <Link href="/tools/compress-video" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Compress</Link>
+                <Link href="/tools/convert-video" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Convert</Link>
+                <Link href="/tools/extract-audio" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Audio</Link>
+                <Link href="/tools/trim-video" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Trim</Link>
+                <Link href="/tools/pdf-to-word" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">PDF</Link>
+                <Link href="/about" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">About</Link>
+              </nav>
+              <ThemeToggle />
+            </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">{children}</main>
 
-        <footer className="border-t border-slate-200 bg-white py-8 text-sm text-slate-500">
-          <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 px-4 sm:flex-row">
+        <footer className="border-t border-slate-200 bg-white/80 backdrop-blur-sm py-8 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-400">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 sm:flex-row">
             <p>© {new Date().getFullYear()} Muxoit. Local browser media tools.</p>
-            <div className="flex gap-5">
-              <Link href="/about" className="hover:text-slate-800">About</Link>
-              <Link href="/privacy" className="hover:text-slate-800">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-slate-800">Terms</Link>
-              <Link href="/contact" className="hover:text-slate-800">Contact</Link>
+            <div className="flex gap-6">
+              <Link href="/about" className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors">About</Link>
+              <Link href="/privacy" className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors">Privacy</Link>
+              <Link href="/terms" className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors">Terms</Link>
+              <Link href="/contact" className="hover:text-slate-800 dark:hover:text-slate-200 transition-colors">Contact</Link>
             </div>
           </div>
         </footer>
