@@ -2,7 +2,7 @@ import Link from "next/link";
 import { TOOL_LIST } from "@/lib/tools";
 import { Video, FileAudio, Scissors, FileDown, FileText, Image, FileType } from "lucide-react";
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   "compress-video": Video,
   "convert-video": FileDown,
   "extract-audio": FileAudio,

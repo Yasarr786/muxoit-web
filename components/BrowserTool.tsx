@@ -82,9 +82,9 @@ export default function BrowserTool({ slug }: { slug: string }) {
       }
       setShowUrlInput(false);
       setStatus("File loaded from URL successfully!");
-    } catch (err) {
-      setError("Could not fetch file from URL. Make sure it's a direct media file link.");
-    } finally {
+    } catch {
+  setError("Could not fetch file from URL. Make sure it's a direct media file link.");
+} finally {
       setBusy(false);
     }
   };
