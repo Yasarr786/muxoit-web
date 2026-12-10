@@ -47,27 +47,32 @@ export default function BrowserTool({ slug }: { slug: string }) {
   }, [theme]);
 
   const loadFFmpeg = async () => {
-    if (ffmpegRef.current) return ffmpegRef.current;
-    setStatus("Loading FFmpeg engine (first time only)...");
-    const ffmpeg = new FFmpeg();
-    
-    ffmpeg.on("progress", ({ progress: p }) => {
-      if (typeof p === "number" && !Number.isNaN(p)) {
-        const percentage = Math.min(100, Math.max(0, Math.round(p * 100)));
-        setProgress(percentage);
-      }
-    });
-    
-    const baseURL = `${window.location.origin}/ffmpeg`;
-    await ffmpeg.load({
-      coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, "text/javascript"),
-      wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, "application/wasm"),
-    });
-    
-    ffmpegRef.current = ffmpeg;
-    return ffmpeg;
-  };
-
+  if (ffmpegRef.current) return ffmpegRef.current;
+  setStatus("Loading FFmpeg engine (first time only)...");
+  const ffmpeg = new FFmpeg();
+  
+  ffmpeg.on("progress", ({ progress: p }) => {
+    if (typeof p === "number" && !Number.isNaN(p)) {
+      const percentage = Math.min(100, Math.max(0, Math.round(p * 100)));
+      setProgress(percentage);
+    }
+  });
+  
+  // Use CDN for reliable loading
+  await ffmpeg.load({
+    coreURL: await toBlobURL(
+      "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js",
+      "text/javascript"
+    ),
+    wasmURL: await toBlobURL(
+      "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm",
+      "application/wasm"
+    ),
+  });
+  
+  ffmpegRef.current = ffmpeg;
+  return ffmpeg;
+};
   const handleUrlFetch = async () => {
     if (!urlInput.trim()) return;
     setBusy(true);
