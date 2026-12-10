@@ -6,11 +6,69 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Muxoit — Free Browser Video Compressor, Converter & Audio Tools",
-    template: "%s | Muxoit",
+    default: "Muxoit - Free Online Video Compressor | Reduce Video Size 70%",
+    template: "%s | Muxoit - Free Video Tools",
   },
   description:
-    "Compress videos, convert formats to MP4, extract MP3 audio, and trim clips directly in your browser. 100% private with zero server uploads.",
+    "Compress videos up to 70% smaller, convert formats (MP4, WebM, MKV), extract MP3 audio, and trim clips - all FREE in your browser. No uploads, 100% private. Works with files up to 2GB.",
+  keywords: [
+    "video compressor",
+    "compress video online",
+    "free video compressor",
+    "reduce video size",
+    "video converter",
+    "mp4 compressor",
+    "online video editor",
+    "compress video for whatsapp",
+    "compress video for email",
+    "browser video compressor",
+    "no upload video tool"
+  ].join(", "),
+  authors: [{ name: "Muxoit", url: "https://muxoit-web.vercel.app" }],
+  creator: "Muxoit",
+  publisher: "Muxoit",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  metadataBase: new URL("https://muxoit-web.vercel.app"),
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "Muxoit - Free Online Video Compressor & Converter",
+    description: "Compress videos up to 70% smaller, convert formats, and extract audio - all FREE in your browser with no uploads",
+    url: "https://muxoit-web.vercel.app",
+    siteName: "Muxoit",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Muxoit - Free Online Video Tools",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Muxoit - Free Online Video Compressor",
+    description: "Compress videos 70% smaller in your browser for free",
+    images: ["/opengraph-image.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   verification: {
     google: "bG9JVFDXGEGO0FmBwtFtBV6A-YUKossLOkaJ4PGEPF0",
   },

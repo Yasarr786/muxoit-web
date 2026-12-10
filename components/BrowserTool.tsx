@@ -56,7 +56,6 @@ useEffect(() => {
       .then(blob => {
         const outputSize = blob.size;
         const outputMB = (outputSize / (1024 * 1024)).toFixed(2);
-        const originalMB = (file.size / (1024 * 1024)).toFixed(2);
         const savings = ((1 - outputSize / file.size) * 100).toFixed(1);
         
         // Update size display
