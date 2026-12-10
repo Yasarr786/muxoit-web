@@ -27,24 +27,61 @@ export default function BrowserTool({ slug }: { slug: string }) {
   const [showUrlInput, setShowUrlInput] = useState<boolean>(false);
   const [theme, setTheme] = useState<"light" | "dark">("dark");
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("muxoit-theme") as "light" | "dark" | null;
-    if (savedTheme) {
-      setTheme(savedTheme);
-    } else {
-      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      setTheme(prefersDark ? "dark" : "light");
-    }
-  }, []);
+  // Your existing useEffects
+useEffect(() => {
+  const savedTheme = localStorage.getItem("muxoit-theme") as "light" | "dark" | null;
+  if (savedTheme) {
+    setTheme(savedTheme);
+  } else {
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    setTheme(prefersDark ? "dark" : "light");
+  }
+}, []);
 
-  useEffect(() => {
-    localStorage.setItem("muxoit-theme", theme);
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [theme]);
+useEffect(() => {
+  localStorage.setItem("muxoit-theme", theme);
+  if (theme === "dark") {
+    document.documentElement.classList.add("dark");
+  } else {
+    document.documentElement.classList.remove("dark");
+  }
+}, [theme]);
+
+// ADD THIS NEW ONE HERE (3rd useEffect)
+useEffect(() => {
+  if (outputUrl && file) {
+    // Fetch the blob to get actual size
+    fetch(outputUrl)
+      .then(res => res.blob())
+      .then(blob => {
+        const outputSize = blob.size;
+        const outputMB = (outputSize / (1024 * 1024)).toFixed(2);
+        const originalMB = (file.size / (1024 * 1024)).toFixed(2);
+        const savings = ((1 - outputSize / file.size) * 100).toFixed(1);
+        
+        // Update size display
+        const sizeEl = document.getElementById('output-size');
+        const savingsEl = document.getElementById('size-savings');
+        
+        if (sizeEl) {
+          sizeEl.textContent = `${outputMB} MB`;
+        }
+        
+        if (savingsEl) {
+          if (outputSize < file.size) {
+            savingsEl.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400">🎉 Saved ${savings}% (${((file.size - outputSize) / (1024 * 1024)).toFixed(2)} MB smaller!)</span>`;
+          } else if (outputSize > file.size) {
+            savingsEl.innerHTML = `<span class="text-orange-600 dark:text-orange-400">File is ${((outputSize / file.size - 1) * 100).toFixed(1)}% larger (${((outputSize - file.size) / (1024 * 1024)).toFixed(2)} MB bigger)</span>`;
+          } else {
+            savingsEl.textContent = "Same size";
+          }
+        }
+      });
+  }
+}, [outputUrl, file]);
+  
+
+  
 
   const loadFFmpeg = async () => {
   if (ffmpegRef.current) return ffmpegRef.current;
@@ -406,31 +443,58 @@ export default function BrowserTool({ slug }: { slug: string }) {
       )}
 
       {/* Output Preview & Download */}
-      {outputUrl && (
-        <div className="mt-6 space-y-4">
-          <div>
-            <h3 className={`mb-3 text-sm font-bold ${textClass} uppercase tracking-wide`}>Preview — Processed</h3>
-            <div className="overflow-hidden rounded-xl border border-emerald-500/50">
-              {outputFormat === "mp3" || outputFormat === "wav" || outputFormat === "m4a" ? (
-                <audio controls src={outputUrl} className="w-full" />
-              ) : outputFormat === "pdf" ? (
-                <iframe src={outputUrl} className="w-full h-96 rounded-xl" title="PDF Preview" />
-              ) : (
-                <video controls src={outputUrl} className="w-full" />
-              )}
-            </div>
-          </div>
-          <a
-            href={outputUrl}
-            download={`muxoit-${tool.slug}.${outputFormat}`}
-            className="flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-6 py-4 text-base font-bold text-white shadow-xl shadow-emerald-500/30 transition-all hover:shadow-2xl hover:shadow-emerald-500/40 hover:scale-[1.02]"
-          >
-            <Download className="h-5 w-5" />
-            Download Result (.{outputFormat})
-          </a>
+{outputUrl && (
+  <div className="mt-6 space-y-4">
+    <div>
+      <h3 className={`mb-3 text-sm font-bold ${textClass} uppercase tracking-wide`}>Preview — Processed</h3>
+      <div className="overflow-hidden rounded-xl border border-emerald-500/50">
+        {outputFormat === "mp3" || outputFormat === "wav" || outputFormat === "m4a" ? (
+          <audio controls src={outputUrl} className="w-full" />
+        ) : outputFormat === "pdf" ? (
+          <iframe src={outputUrl} className="w-full h-96 rounded-xl" title="PDF Preview" />
+        ) : (
+          <video controls src={outputUrl} className="w-full" />
+        )}
+      </div>
+    </div>
+
+    {/* File Size Comparison */}
+    <div className={`rounded-xl ${theme === "dark" ? "bg-slate-800" : "bg-slate-100"} p-4`}>
+      <div className="grid grid-cols-2 gap-4 text-center">
+        <div>
+          <p className={`text-xs ${textSecondary} uppercase tracking-wide mb-1`}>Original Size</p>
+          <p className={`text-lg font-bold ${textClass}`}>
+            {file ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : '-'}
+          </p>
+        </div>
+        <div>
+          <p className={`text-xs ${textSecondary} uppercase tracking-wide mb-1`}>Processed Size</p>
+          <p className={`text-lg font-bold text-emerald-600 dark:text-emerald-400`}>
+            {outputUrl ? (
+              <span id="output-size">Calculating...</span>
+            ) : '-'}
+          </p>
+        </div>
+      </div>
+      {file && outputUrl && (
+        <div className="mt-3 pt-3 border-t border-slate-300 dark:border-slate-700">
+          <p className={`text-sm font-semibold text-center ${textClass}`} id="size-savings">
+            Loading comparison...
+          </p>
         </div>
       )}
+    </div>
 
+    <a
+      href={outputUrl}
+      download={`muxoit-${tool.slug}.${outputFormat}`}
+      className="flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-6 py-4 text-base font-bold text-white shadow-xl shadow-emerald-500/30 transition-all hover:shadow-2xl hover:shadow-emerald-500/40 hover:scale-[1.02]"
+    >
+      <Download className="h-5 w-5" />
+      Download Result (.{outputFormat})
+    </a>
+  </div>
+)}
       {/* Privacy Badge */}
       <div className={`mt-6 flex items-center justify-center gap-2 rounded-xl ${theme === "dark" ? "bg-emerald-500/10" : "bg-emerald-50"} px-4 py-3`}>
         <ShieldCheck className="h-5 w-5 text-emerald-600" />
