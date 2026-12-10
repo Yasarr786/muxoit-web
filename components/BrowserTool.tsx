@@ -47,32 +47,45 @@ export default function BrowserTool({ slug }: { slug: string }) {
   }, [theme]);
 
   const loadFFmpeg = async () => {
-  if (ffmpegRef.current) return ffmpegRef.current;
-  setStatus("Loading FFmpeg engine (first time only)...");
-  const ffmpeg = new FFmpeg();
-  
-  ffmpeg.on("progress", ({ progress: p }) => {
-    if (typeof p === "number" && !Number.isNaN(p)) {
-      const percentage = Math.min(100, Math.max(0, Math.round(p * 100)));
-      setProgress(percentage);
+    if (ffmpegRef.current) return ffmpegRef.current;
+    
+    try {
+      setStatus("Loading FFmpeg engine (first time only)...");
+      const ffmpeg = new FFmpeg();
+      
+      ffmpeg.on("progress", ({ progress: p }) => {
+        if (typeof p === "number" && !Number.isNaN(p)) {
+          const percentage = Math.min(100, Math.max(0, Math.round(p * 100)));
+          setProgress(percentage);
+        }
+      });
+
+      ffmpeg.on("log", ({ message }) => {
+        console.log("FFmpeg:", message);
+      });
+      
+      // Use CDN for reliable loading
+      await ffmpeg.load({
+        coreURL: await toBlobURL(
+          "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js",
+          "text/javascript"
+        ),
+        wasmURL: await toBlobURL(
+          "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm",
+          "application/wasm"
+        ),
+      });
+      
+      ffmpegRef.current = ffmpeg;
+      setStatus("FFmpeg loaded successfully!");
+      return ffmpeg;
+    } catch (err) {
+      console.error("FFmpeg load error:", err);
+      setError("Failed to load FFmpeg. Please refresh the page and try again.");
+      throw err;
     }
-  });
-  
-  // Use CDN for reliable loading
-  await ffmpeg.load({
-    coreURL: await toBlobURL(
-      "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js",
-      "text/javascript"
-    ),
-    wasmURL: await toBlobURL(
-      "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm",
-      "application/wasm"
-    ),
-  });
-  
-  ffmpegRef.current = ffmpeg;
-  return ffmpeg;
-};
+  };
+
   const handleUrlFetch = async () => {
     if (!urlInput.trim()) return;
     setBusy(true);
@@ -215,7 +228,7 @@ export default function BrowserTool({ slug }: { slug: string }) {
     } catch (err) {
       console.error("Muxoit processing error:", err);
       const msg = err instanceof Error ? err.message : "Unknown browser error";
-      setError(`Processing failed (${msg}). Try a standard file under 100 MB.`);
+      setError(`Processing failed: ${msg}. Please try a smaller file or different format.`);
     } finally {
       setBusy(false);
     }
