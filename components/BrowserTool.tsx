@@ -47,44 +47,32 @@ export default function BrowserTool({ slug }: { slug: string }) {
   }, [theme]);
 
   const loadFFmpeg = async () => {
-    if (ffmpegRef.current) return ffmpegRef.current;
+  if (ffmpegRef.current) return ffmpegRef.current;
+  
+  try {
+    setStatus("Loading FFmpeg engine...");
+    const ffmpeg = new FFmpeg();
     
-    try {
-      setStatus("Loading FFmpeg engine (first time only)...");
-      const ffmpeg = new FFmpeg();
-      
-      ffmpeg.on("progress", ({ progress: p }) => {
-        if (typeof p === "number" && !Number.isNaN(p)) {
-          const percentage = Math.min(100, Math.max(0, Math.round(p * 100)));
-          setProgress(percentage);
-        }
-      });
-
-      ffmpeg.on("log", ({ message }) => {
-        console.log("FFmpeg:", message);
-      });
-      
-      // Use CDN for reliable loading
-      await ffmpeg.load({
-        coreURL: await toBlobURL(
-          "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js",
-          "text/javascript"
-        ),
-        wasmURL: await toBlobURL(
-          "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm",
-          "application/wasm"
-        ),
-      });
-      
-      ffmpegRef.current = ffmpeg;
-      setStatus("FFmpeg loaded successfully!");
-      return ffmpeg;
-    } catch (err) {
-      console.error("FFmpeg load error:", err);
-      setError("Failed to load FFmpeg. Please refresh the page and try again.");
-      throw err;
-    }
-  };
+    ffmpeg.on("progress", ({ progress: p }) => {
+      if (typeof p === "number" && !Number.isNaN(p)) {
+        setProgress(Math.min(100, Math.max(0, Math.round(p * 100))));
+      }
+    });
+    
+    // Load directly from CDN without toBlobURL
+    await ffmpeg.load({
+      coreURL: "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js",
+      wasmURL: "https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm",
+    });
+    
+    ffmpegRef.current = ffmpeg;
+    return ffmpeg;
+  } catch (err) {
+    console.error("FFmpeg error:", err);
+    setError("Failed to load FFmpeg engine. Please try again.");
+    throw err;
+  }
+};
 
   const handleUrlFetch = async () => {
     if (!urlInput.trim()) return;
